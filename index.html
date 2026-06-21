@@ -74,8 +74,7 @@
 
 <div id="overlay">
   <h1>SNAKE 3D</h1>
-  <p>WASD or Arrow Keys to move</p>
-  <p>Up/Down arrows to change height</p>
+  <p>WASD to move · Up/Down arrows for height</p>
   <div class="final" id="finalScore"></div>
   <button id="startBtn">START</button>
 </div>
@@ -241,32 +240,23 @@ function gameOver() {
 }
 
 // ─── Input ───────────────────────────────────────────────────────────────────
-// The camera looks from (+x,+y,+z) toward origin, so:
-//   W / ArrowUp    → +x (forward in grid)
-//   S / ArrowDown  → -x
-//   A / ArrowLeft  → -z
-//   D / ArrowRight → +z
-//   ArrowUp (with shift) / PageUp → +y
-//   ArrowDown (with shift) / PageDown → -y
-// We use a simpler scheme: separate vertical keys
+// WASD controls horizontal plane movement; ArrowUp/Down controls vertical height.
+//   W / A / S / D  → forward / left / back / right (x/z plane)
+//   ArrowUp        → +y (move up)
+//   ArrowDown      → -y (move down)
+//   ArrowLeft / ArrowRight → left / right (same as A/D)
 const KEY_MAP = {
-  'ArrowLeft':  [-1, 0, 0],   // left
-  'ArrowRight': [ 1, 0, 0],   // right
-  'ArrowUp':    [ 0, 0,-1],   // forward
-  'ArrowDown':  [ 0, 0, 1],   // back
-  'KeyA':       [-1, 0, 0],
-  'KeyD':       [ 1, 0, 0],
-  'KeyW':       [ 0, 0,-1],
-  'KeyS':       [ 0, 0, 1],
-  'KeyQ':       [ 0,-1, 0],   // down
-  'KeyE':       [ 0, 1, 0],   // up
+  'KeyW':        [ 0, 0,-1],   // forward
+  'KeyS':        [ 0, 0, 1],   // back
+  'KeyA':        [-1, 0, 0],   // left
+  'KeyD':        [ 1, 0, 0],   // right
+  'ArrowLeft':   [-1, 0, 0],   // left
+  'ArrowRight':  [ 1, 0, 0],   // right
+  'ArrowUp':     [ 0, 1, 0],   // up (height)
+  'ArrowDown':   [ 0,-1, 0],   // down (height)
 };
 
 document.addEventListener('keydown', e => {
-  // Vertical via Shift+Arrow
-  if (e.shiftKey && e.code === 'ArrowUp')   { tryDir([0, 1, 0]); return; }
-  if (e.shiftKey && e.code === 'ArrowDown') { tryDir([0,-1, 0]); return; }
-
   const d = KEY_MAP[e.code];
   if (d) { e.preventDefault(); tryDir(d); }
 });
