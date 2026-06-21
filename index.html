@@ -4,65 +4,129 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Snake 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { background: #0a0a1a; overflow: hidden; font-family: 'Segoe UI', sans-serif; }
+    body { background: #060612; overflow: hidden; font-family: 'Orbitron', 'Segoe UI', sans-serif; }
     canvas { display: block; }
+
+    /* ── HUD bar ── */
     #ui {
       position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
+      top: 0; left: 0; right: 0;
       display: flex;
       align-items: center;
-      gap: 24px;
+      justify-content: space-between;
+      padding: 12px 24px;
+      background: linear-gradient(180deg, rgba(6,6,18,0.92) 0%, rgba(6,6,18,0) 100%);
       z-index: 10;
     }
     #score {
       color: #00ffcc;
-      font-size: 24px;
-      font-weight: bold;
-      text-shadow: 0 0 10px #00ffcc88;
-      letter-spacing: 2px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-shadow: 0 0 12px #00ffccaa, 0 0 24px #00ffcc44;
     }
     #restart {
-      background: #00ffcc22;
+      background: transparent;
       color: #00ffcc;
-      border: 2px solid #00ffcc;
-      padding: 6px 18px;
-      border-radius: 6px;
-      font-size: 14px;
+      border: 1px solid #00ffcc66;
+      padding: 7px 20px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
       cursor: pointer;
-      transition: background 0.2s;
-      letter-spacing: 1px;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
     }
-    #restart:hover { background: #00ffcc44; }
+    #restart:hover {
+      border-color: #00ffcc;
+      background: #00ffcc18;
+      box-shadow: 0 0 12px #00ffcc44;
+    }
+
+    /* ── Overlay ── */
     #overlay {
       position: fixed;
       inset: 0;
-      background: #0a0a1acc;
+      background: rgba(6, 6, 18, 0.88);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       z-index: 20;
-      color: #fff;
+      gap: 0;
     }
-    #overlay h1 { font-size: 48px; color: #00ffcc; text-shadow: 0 0 20px #00ffcc; margin-bottom: 12px; }
-    #overlay p  { font-size: 18px; color: #aaa; margin-bottom: 8px; }
-    #overlay .final { font-size: 22px; color: #fff; margin-bottom: 24px; }
-    #overlay button {
-      background: #00ffcc33;
+    #overlay h1 {
+      font-size: 52px;
+      font-weight: 900;
+      letter-spacing: 6px;
       color: #00ffcc;
-      border: 2px solid #00ffcc;
-      padding: 12px 36px;
-      border-radius: 8px;
-      font-size: 18px;
-      cursor: pointer;
-      transition: background 0.2s;
+      text-shadow: 0 0 30px #00ffcccc, 0 0 60px #00ffcc44;
+      margin-bottom: 32px;
     }
-    #overlay button:hover { background: #00ffcc55; }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: 6px 20px;
+      margin-bottom: 28px;
+    }
+    .controls-grid .key {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #00ffcc;
+      background: #00ffcc18;
+      border: 1px solid #00ffcc44;
+      border-radius: 3px;
+      padding: 3px 8px;
+      text-align: center;
+    }
+    .controls-grid .label {
+      font-size: 11px;
+      color: #667;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+    }
+    #overlay .final {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 2px;
+      margin-bottom: 28px;
+      text-shadow: 0 0 10px #ffffff44;
+    }
+    #overlay button {
+      background: transparent;
+      color: #00ffcc;
+      border: 1px solid #00ffcc;
+      padding: 14px 48px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    #overlay button:hover {
+      background: #00ffcc22;
+      box-shadow: 0 0 20px #00ffcc66;
+    }
     #overlay.hidden { display: none; }
+
+    /* thin accent line under HUD */
+    #ui::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 24px; right: 24px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #00ffcc33, transparent);
+    }
   </style>
 </head>
 <body>
@@ -74,7 +138,10 @@
 
 <div id="overlay">
   <h1>SNAKE 3D</h1>
-  <p>WASD to move · Up/Down arrows for height</p>
+  <div class="controls-grid">
+    <span class="key">W A S D</span><span class="label">MOVE</span>
+    <span class="key">↑ ↓</span><span class="label">HEIGHT</span>
+  </div>
   <div class="final" id="finalScore"></div>
   <button id="startBtn">START</button>
 </div>
@@ -99,8 +166,8 @@ renderer.shadowMap.enabled = true;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0a0a1a);
-scene.fog = new THREE.Fog(0x0a0a1a, 30, 60);
+scene.background = new THREE.Color(0x060612);
+scene.fog = new THREE.Fog(0x060612, 28, 58);
 
 const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
 // Fixed orbiting camera angle
@@ -128,7 +195,7 @@ function buildGrid() {
   const S = GRID * 2 + 1;
   // Floor plane
   const floorGeo = new THREE.PlaneGeometry(S * CELL, S * CELL);
-  const floorMat = new THREE.MeshStandardMaterial({ color: 0x0d0d22, roughness: 0.9 });
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0x0a0a1e, roughness: 0.9 });
   const floor = new THREE.Mesh(floorGeo, floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -(GRID + 0.5) * CELL;
